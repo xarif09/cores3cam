@@ -1,0 +1,396 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-LOmfzqsJ3g3Sx/Q45WeIQQYGDUkM7iFEQmcL8rlXQMQ=' 'sha256-HKkQSKkdeKjfZYzloM16BR4UoEszqjsfSbF75Ccp9Dc=';style-src 'unsafe-inline';img-src blob: data:;media-src blob:;connect-src https://api.github.com blob:;base-uri 'none';form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>กล้อง CoreS3</title>
+<style>
+:root{color-scheme:dark;--bg:#000000;--card:#1c1c1e;--up:#3a3a3c;--ink:#f5f5f7;--mute:#98989d;--acc:#0a84ff;--on:#ffffff;--warn:#64d2ff;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans Thai","Leelawadee UI",sans-serif;display:flex;flex-direction:column;user-select:none}
+main{width:100%;max-width:760px;margin:0 auto;flex:1;overflow:auto;padding:12px 14px 20px}[hidden]{display:none!important}
+h1{font-size:20px;margin:4px 2px 12px}h2{font-size:15px;margin:20px 4px 8px;color:var(--mute);font-weight:600}p{margin:6px 0}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:#0a0a0b;border-top:1px solid #2c2c2e;flex:none}
+nav button{padding:8px 0 10px;font-size:12px;color:var(--mute);display:grid;justify-items:center;gap:2px}nav button[aria-current=true]{color:var(--acc)}nav button{position:relative}nav button.new::after{content:'';position:absolute;top:7px;right:calc(50% - 17px);width:9px;height:9px;border-radius:50%;background:var(--acc)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border-radius:16px;padding:4px 14px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 0}.row+.row,.sl+.row,.row+.sl,.sl+.sl{border-top:1px solid #2c2c2e}
+.row span small{display:block}small{color:var(--mute);font-size:13px}
+.btn{background:var(--up);border-radius:12px;padding:0 16px;min-height:46px}.main{background:var(--acc);color:var(--on);font-weight:700}.wide{width:100%}
+:is(button,input,select):disabled{opacity:.4}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{appearance:none;width:52px;height:30px;border-radius:15px;background:var(--up);position:relative;margin:0;flex:none;transition:background .15s}
+input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#a1a1a6;transition:.15s}
+input[type=checkbox]:checked{background:var(--acc)}input[type=checkbox]:checked::after{left:25px;background:#fff}
+.sl{display:block;padding:9px 0 8px}.sl div{display:flex;justify-content:space-between;gap:10px}.sl output{color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;width:100%;height:34px;margin:0;background:none;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--p),var(--up) var(--p))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:13px;background:#fff;margin-top:-10px}
+.seg{display:flex;background:var(--up);border-radius:15px;padding:3px;flex:none}.seg button{padding:0 11px;min-height:34px;border-radius:12px;font-size:14px}.seg button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:700}
+.in{display:block;margin:10px 0}.in input,input[type=date]{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--up);background:#000000;padding:0 12px;margin-top:4px}
+input[type=date]{width:auto;margin:0}
+#view{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3}
+#view :is(img,video){aspect-ratio:auto;border-radius:0;width:100%;height:100%;object-fit:contain;display:block;color:transparent}
+.tag{position:absolute;left:10px;top:10px;padding:3px 12px;border-radius:14px;background:#000000b8;font-size:13px;display:flex;align-items:center;gap:7px}
+.tag i{width:9px;height:9px;border-radius:5px;background:var(--acc)}.tag.off i{background:var(--bad)}
+#seen{left:50%;transform:translateX(-50%);top:auto;bottom:52px;background:#ef4444e6;font-weight:700;font-size:15px;white-space:nowrap}
+#pwri{left:auto;top:auto;right:10px;bottom:12px;min-height:30px;padding:3px 10px}#pwri svg{width:auto;height:18px}
+#view.hot{box-shadow:0 0 0 3px #ef4444}#wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:40px 24px 24px;color:var(--mute);background:#000b}
+#grid{position:absolute;inset:0;display:grid;grid-template:repeat(6,1fr)/repeat(8,1fr)}#grid{touch-action:none;z-index:1}#grid button{border:1px solid #fff5;pointer-events:none}#grid button[aria-pressed=true]{background:#0a84ffb0}
+#fullx{position:absolute;right:10px;top:10px;background:#000000b8;border-radius:12px;padding:8px}
+body.full main{max-width:none;padding:0;background:#000}body.full #view{border-radius:0;height:100vh;width:100%;aspect-ratio:auto}body.full :is(nav,#under){display:none}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.tiles button{background:var(--card);border-radius:16px;min-height:86px;display:grid;place-items:center;align-content:center;gap:5px;font-size:14px;padding:6px 4px}.tiles svg{color:var(--acc)}
+.tiles button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:700}.tiles button[aria-pressed=true] svg{color:var(--on)}
+.note.fine{background:#0a1a2e;border-color:#0a4a8f;color:#9fd0ff}.note{background:#1c1c1e;border:1px solid #48484a;color:#f5f5f7;border-radius:14px;padding:10px 14px;margin:12px 0}
+.clip{width:100%;display:grid;grid-template-columns:116px 1fr;gap:12px;text-align:left;background:var(--card);border-radius:14px;padding:8px;margin-bottom:9px;align-items:center}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}.pics figure{margin:0}.pics img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#000;display:block}.pics figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:var(--mute);min-height:40px}.pics figcaption button{color:var(--acc);padding:8px}#big{position:fixed;inset:0;background:#000;z-index:50;display:grid;place-items:center}#big img{max-width:100%;max-height:100%}
+.clip img{width:116px;aspect-ratio:4/3;border-radius:9px;background:#000;object-fit:cover}.clip b{font-size:17px}.lost{border:1px dashed #5b3036;color:var(--bad);border-radius:14px;padding:10px 14px;margin-bottom:9px}
+video,#film{width:100%;aspect-ratio:4/3;background:#000;border-radius:16px}.bad{background:#5b2229;color:#ffd9d9}.clip[aria-pressed=true]{outline:2px solid var(--acc);background:#0b2a4a}#files .seg{width:max-content;margin-top:6px}#mbar{position:sticky;bottom:-20px;background:var(--bg);padding:8px 0 2px;border-top:1px solid var(--up)}.day{width:100%;text-align:left}.day+.day{border-top:1px solid #2c2c2e}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat div{background:var(--card);border-radius:14px;padding:9px 14px}.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:54px;font-weight:600}details summary::after{content:"›";color:var(--mute);font-size:24px;transition:.15s}details[open] summary::after{transform:rotate(90deg)}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#f5f5f7;color:#000000;border-radius:14px;padding:9px 16px;max-width:88vw;width:max-content;z-index:9;text-align:center}
+#hud{top:auto;bottom:12px;min-height:30px;gap:9px;font-variant-numeric:tabular-nums}#hud svg{width:18px;height:18px}#hud .on{color:#ff6b6b}#hud .dim{opacity:.4}#hud i{background:#ff453a;animation:rec 1.6s infinite}@keyframes rec{50%{opacity:.25}}
+#quick{display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);gap:10px}body.full #quick{display:grid}#quick button{width:48px;height:48px;border-radius:24px;background:#000000b8;display:grid;place-items:center}#quick button[aria-pressed=true]{background:var(--acc)}
+#news{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#news button{position:relative;border-radius:14px;overflow:hidden;background:var(--card);aspect-ratio:4/3}#news img{width:100%;height:100%;object-fit:cover;display:block}#news b{position:absolute;left:6px;bottom:6px;background:#000000b8;border-radius:9px;padding:0 8px;font-size:13px;font-weight:600}
+@media(min-width:1000px){body:not(.full) main:has(#p-live:not([hidden])){max-width:1500px}body:not(.full) #p-live{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}body:not(.full) #view{position:sticky;top:0;width:min(100%,calc((100vh - 110px)*4/3));justify-self:center}#under .tiles{margin-top:0}}
+dialog{border:0;border-radius:20px;background:var(--card);color:inherit;padding:20px;width:min(88vw,360px)}dialog::backdrop{background:#000a}ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+</style>
+<main>
+<section id="p-live"><div id="view"><img id="im" alt="ภาพสดจากกล้อง"><img id="fari" alt="ภาพสดจากกล้อง" hidden><video id="far" autoplay muted playsinline disablepictureinpicture hidden></video><div id="wait"><span id="waitt">กำลังเชื่อมต่อ…</span></div><div id="grid" hidden></div>
+<span class="tag" id="tag"><i></i><span id="tagt"></span></span><button id="fullx" aria-label="เต็มจอ"><svg><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="tag" id="pwri" hidden></button><span class="tag" id="hud" hidden></span><div id="quick"></div><span class="tag" id="seen" hidden></span></div>
+<div id="under"><div class="note" id="away" hidden></div>
+<div class="tiles" id="tiles"></div>
+<div id="maskbar" hidden><div class="row"><small>ลากนิ้วทาสีฟ้าตรงที่ <b>ต้องการให้ตรวจ</b> ที่เหลือกล้องจะไม่สนใจ ถ้าไม่ทาเลยจะตรวจทั้งภาพ</small><button class="btn" id="mall0" style="flex:none">ล้าง</button></div><div class="two"><button class="btn" id="mno">ยกเลิก</button><button class="btn main" id="myes">บันทึก</button></div></div>
+<div id="newsbox" hidden><h2>เหตุการณ์ล่าสุดวันนี้</h2><div id="news"></div></div><h2>ตอนนี้</h2><div class="stat" id="mini"></div></div></section>
+<section id="p-clips" hidden><div id="list"><div class="row"><h1>คลิปย้อนหลัง</h1><button class="btn" id="mgo">จัดการไฟล์</button></div>
+<div class="row"><input type="date" id="day" aria-label="เลือกวัน"><small id="dsum"></small></div>
+<div id="files" hidden><div class="seg" id="kinds"></div><div class="two"><button class="btn" id="mall">เลือกทั้งหมด</button><button class="btn" id="mend">เสร็จ</button></div></div>
+<div id="clips"></div><div id="mbar" hidden><small id="msum"></small><div class="two"><button class="btn" id="mget">ดาวน์โหลด</button><button class="btn bad" id="mdel">ลบ</button></div></div>
+<h2>แยกตามวัน</h2><div class="card" id="days"></div><p><small id="disk"></small></p></div>
+<div id="player" hidden><h1 id="ptitle"></h1><video id="vid" controls autoplay playsinline></video><canvas id="film" hidden></canvas><div id="pics" class="pics" hidden></div><div class="row" id="fbar" hidden><button class="btn" id="fplay">หยุด</button><input type="range" id="fpos" min="0" step="1" aria-label="ตำแหน่งในคลิป" style="flex:1"></div><div class="two"><button class="btn" id="pback">กลับ</button><button class="btn main" id="psave">บันทึกลงมือถือ</button></div></div></section>
+<div id="big" hidden><img alt="ภาพตอนตรวจพบ"></div><section id="p-set" hidden><h1>ตั้งค่ากล้อง</h1><div class="note" id="setnote" hidden></div><div id="groups"></div></section>
+<section id="p-sys" hidden><h1>ระบบ</h1><div class="stat" id="stat"></div>
+<h2>ระบบไฟ</h2><div class="note" id="pwrsay">-</div><div class="stat" id="pwr"></div><div class="card" id="pwrlog" style="margin-top:9px" hidden></div>
+<div id="appbox" hidden><h2>แอป</h2><div class="card"><div class="row"><span>แอปนี้<small id="appv">-</small></span><button class="btn" id="appgo" hidden>อัปเดต</button></div></div></div>
+<h2>กล้อง</h2><div class="card"><div class="row"><span>เฟิร์มแวร์<small id="fw">-</small></span><button class="btn" id="fwgo" disabled>อัปเดต</button></div>
+<div class="row"><span>Wi-Fi ของกล้อง<small id="wnow">เลือกวงที่แรงสุดเอง</small></span><button class="btn" id="wifi">จัดการ</button></div>
+<div id="wbox" hidden><div id="wknown"></div><div class="row"><small>เพิ่มวงที่กล้องมองเห็น</small><button class="btn" id="wlook">ค้นหา</button></div><div id="wseen"></div><form id="wform" hidden><label id="wtl" hidden>ชื่อ Wi-Fi<input id="wtype" maxlength="32" autocapitalize="off" autocomplete="off"></label><label>รหัสผ่านของ <b id="wname"></b><input id="wpass" type="password" maxlength="63" autocomplete="off"></label><button class="btn main" style="width:100%;margin-top:10px">เพิ่มวงนี้</button></form><div class="row"><small>รหัสผ่านกล้อง</small><button class="btn" id="csetup">เปลี่ยน</button></div></div>
+<div class="row"><span>เริ่มกล้องใหม่</span><button class="btn" id="reboot">เริ่มใหม่</button></div></div>
+<h2>ตัวบันทึก</h2><div class="card"><div class="row"><span>แจ้งเตือน คลาวด์ การเก็บคลิป<small id="pcs">-</small></span><button class="btn" id="pcset">ตั้งค่า</button></div></div>
+<h2>นอกบ้าน</h2><div class="card"><div class="row"><span>ภาพสดนอกบ้าน<small id="fars">-</small></span></div><div class="row"><span>แผงควบคุมใน GitHub<small id="ghs">-</small></span><button class="btn" id="ghopen">เปิด</button></div><div class="row"><span>GitHub ของกล้อง<small id="cgh">-</small></span><button class="btn" id="cghgo">ส่งโทเคน</button></div></div>
+<h2 id="connh">การเชื่อมต่อ</h2><form class="card" id="conn" autocomplete="off"><p><small>ทำครั้งเดียวตอนต่อ Wi-Fi บ้านและเปิดตัวบันทึกไว้ ใส่รหัสเดียว แอปตั้งค่าที่เหลือให้ทั้งหมด รวมถึงการใช้นอกบ้าน</small></p><label class="in">รหัสผ่านเว็บของตัวบันทึก<input name="pc_pass" type="password" autocomplete="new-password"></label><button type="button" class="btn main wide" id="auto" style="margin:10px 0 14px">เชื่อมให้อัตโนมัติ</button><details><summary>ตั้งเองทีละช่อง</summary><p><small>ที่อยู่ใช้เฉพาะตอนอยู่ในบ้าน นอกบ้านแอปต่อผ่าน GitHub</small></p><button type="button" class="btn wide" id="find">ค้นหากล้องและตัวบันทึกให้</button>
+<label class="in">ที่อยู่กล้องในบ้าน (เว้นว่างได้)<input name="cam_url" inputmode="url" placeholder="http://192.168.1.50"></label><label class="in">ชื่อผู้ใช้ของกล้อง<input name="cam_user" autocapitalize="off"></label><label class="in">รหัสผ่านกล้อง<input name="cam_pass" type="password" autocomplete="new-password"></label>
+<label class="in">ที่อยู่ตัวบันทึกในบ้าน (เว้นว่างได้)<input name="pc_url" inputmode="url" placeholder="http://192.168.1.10:8090"></label><label class="in">ชื่อผู้ใช้ของตัวบันทึก<input name="pc_user" autocapitalize="off"></label>
+<details><summary>ดูภาพสดและสั่งงานนอกบ้าน (GitHub)</summary><p><small>กล้องกับมือถือใช้ GitHub เป็นที่นัดเจอ แล้วต่อตรงถึงกัน ไม่ต้องเปิดตัวบันทึก (ตัวบันทึกใช้เก็บคลิป) · ภาพสดใช้เน็ตราว 4–15 MB ต่อนาที · แอปส่งโทเคนนี้ให้กล้องเก็บไว้ด้วย</small></p><ol><li>กด <b>สร้างโทเคน</b> แล้วเข้าสู่ระบบ GitHub</li><li>Repository access เลือก Only select repositories แล้วเลือก repo ของกล้อง</li><li>Permissions เลือก <b>Issues</b> เป็น Read and write และ <b>Contents</b> เป็น Read-only</li><li>คัดลอกโทเคนมาวางด้านล่าง</li></ol><button type="button" class="btn wide" id="mktoken">สร้างโทเคน</button>
+<label class="in">repo<input name="gh_repo" autocapitalize="off" placeholder="บัญชี/ชื่อ repo"></label><label class="in">เลขแผง (issue)<input name="gh_issue" inputmode="numeric"></label><label class="in">โทเคน<input name="gh_token" type="password" autocomplete="new-password"></label></details>
+<button class="btn wide" style="margin:10px 0 14px">บันทึกและเชื่อมต่อ</button></details></form></section>
+</main>
+<nav id="nav"></nav><div id="toast" role="status" hidden></div>
+<dialog id="dlg"><p id="dtext"></p><div class="two"><button class="btn" id="dno">ยกเลิก</button><button class="btn main" id="dyes">ตกลง</button></div></dialog>
+<script>
+// Stands in for the native side of the phone app when its page is opened from the public web address (tools/make_site.py).
+// This file is public: no password, token, address or name of the private repo may ever be written here.
+// What the visitor types stays in this browser, sealed with the password of the recorder's web page.
+(()=>{
+const API='https://api.github.com',BOX='cores3cam',utf=s=>new TextEncoder().encode(s),b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)},raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let S={};const keys={};  // the logins, only in memory; the keys made from them
+// the same as seal_key in recorder/away.py
+async function sealKey(pass,repo,what){const k=what+'\n'+repo+'\n'+pass;if(keys[k])return keys[k];const h=new Uint8Array(await crypto.subtle.digest('SHA-256',utf(pass))),hex=[...h].map(b=>b.toString(16).padStart(2,'0')).join('');
+return keys[k]=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:utf('cores3cam '+what+' '+repo.toLowerCase()),iterations:200000},await crypto.subtle.importKey('raw',utf(hex),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function sealWith(key,text){const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,utf(text))),all=new Uint8Array(12+x.length);all.set(iv);all.set(x,12);return b64(all)}
+async function openWith(key,text){const b=raw(text.trim());return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12)))}
+const mine=to=>to=='cam'?sealKey(S.cam_pass||'',S.gh_repo,'camera'):sealKey(S.pc_pass||'',S.gh_repo,'away');
+const later1=(id,f)=>f().then(t=>done(id,200,t||''),()=>done(id,0,'ทำไม่สำเร็จ'));
+async function hub(method,path,body){const r=await fetch(API+path,{method,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+S.gh_token,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body||undefined});return{code:r.status,text:await r.text()}}
+function keep(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+let parts=[];
+window.App={web:true,site:true,live(){},away(){},find(){},page(){},
+net:()=>navigator.onLine?'web':'none',
+config:()=>JSON.stringify({cam_url:'-',pc_url:'-',gh_repo:S.gh_repo||'',gh_issue:S.gh_issue||'1',cam_pass_set:!!S.cam_pass,pc_pass_set:!!S.pc_pass,gh_token_set:!!S.gh_token}),
+state:()=>JSON.stringify({seq:0,age:-1,from:'',event:'none',power:'',motion:0,why:''}),
+frame(){setTimeout(()=>document.getElementById('im').onerror(),200)},
+call(id,to,method,path,body){if(to!='gh'||!S.gh_token)return done(id,0,'');hub(method,'/repos/'+S.gh_repo+path,method=='GET'?'':body).then(r=>done(id,r.code,r.text),()=>done(id,0,''))},
+save(id){done(id,200,'')},
+seal:(id,to,text)=>later1(id,async()=>sealWith(await mine(to),text)),unseal:(id,to,text)=>later1(id,async()=>openWith(await mine(to),text)),
+piece(id,first,data,name,type){if(first)parts=[];parts.push(raw(data));if(name){keep(new Blob(parts,{type}),name);parts=[]}done(id,200,name?'บันทึกแล้ว':'')},
+photo(id){done(id,0,'ยังไม่มีภาพ')},clip(id){done(id,0,'ยังไม่ได้ต่อกับตัวบันทึก')},
+outside(path){window.open('https://github.com/'+path,'_blank','noopener')},
+full(on){if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('full')});
+addEventListener('online',()=>{netChanged('web');readGh()});addEventListener('offline',()=>netChanged('none'));
+// ---- the door: one password. The rest comes sealed, from the link in the owner's private GitHub page or from the recorder's page at home
+{const q=i=>document.getElementById(i),g=document.createElement('div');g.id='gate';g.innerHTML=`<style>#gate{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:16px}#gate form{width:min(400px,100%);padding:20px}#gate .in{margin:12px 0}#gate .btn{margin-top:8px}#gate p[role]{color:var(--bad)}</style>
+<form class="card"><h1>กล้องวงจรปิด</h1><input name="user" value="admin" autocomplete="username" hidden>
+<div id="gnew"><p>ครั้งแรกในเครื่องนี้ กดปุ่มด้านล่าง เข้าสู่ระบบ GitHub ของคุณ แล้วกด <b>เปิดกล้อง</b></p><button type="button" class="btn main wide" id="gdoor">เชื่อมเครื่องนี้</button></div>
+<div id="gold"><label class="in">รหัสผ่านเว็บของตัวบันทึก<input name="pass" type="password" autocomplete="current-password"></label>
+<button class="btn main wide" id="gin">เข้าดูกล้อง</button><p role="alert" id="gbad"></p>
+<label class="row" id="gkeep"><span>จำเครื่องนี้ไว้<small>ครั้งหน้าใส่รหัสอย่างเดียว ปิดไว้ถ้าเป็นเครื่องคนอื่น</small></span><input type="checkbox" name="keep" checked></label>
+<button type="button" class="btn wide" id="gforget">ลืมเครื่องนี้</button></div></form>`;
+let box=null,given=false;try{box=JSON.parse(localStorage.getItem(BOX))}catch{}
+const f=g.querySelector('form').elements,show=()=>{q('gnew').hidden=!!box;q('gold').hidden=!box;q('gkeep').hidden=!given;q('gforget').hidden=given};
+const forget=()=>{localStorage.removeItem(BOX);location.reload()},take=(repo,b)=>{box={repo,box:b};given=true;show()};
+document.body.append(g);show();q('gforget').onclick=forget;q('gdoor').onclick=()=>{location.href='https://github.com/login?return_to=%2Fxarif09%2FCoreS3_SecurityCam%2Fissues%2F2'};
+const hash=()=>{const m=location.hash.match(/^#([\w.-]+\/[\w.-]+)~([\w-]+)$/);if(location.hash)history.replaceState(null,'',location.pathname);if(m)take(m[1],m[2].replace(/-/g,'+').replace(/_/g,'/'))};hash();addEventListener('hashchange',()=>{if(q('gate'))hash()});
+if(window.opener){addEventListener('message',e=>{if(e.source==window.opener&&e.data&&typeof e.data.box=='string'&&typeof e.data.repo=='string')take(e.data.repo,e.data.box)});window.opener.postMessage('cores3cam-setup','*')}
+g.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=q('gin'),pass=f.pass.value;if(!box)return;q('gbad').textContent='';b.disabled=true;
+try{S={...JSON.parse(await openWith(await sealKey(pass,box.repo,'web'),box.box)),pc_pass:pass}}catch{q('gbad').textContent='รหัสผ่านไม่ถูก';b.disabled=false;return}
+if(given&&f.keep.checked)localStorage.setItem(BOX,JSON.stringify(box));f.pass.value='';g.remove();fill();go('live');readGh()};
+const row=document.createElement('div');row.className='row';row.innerHTML='<span>เครื่องนี้<small>ล้างค่าที่จำไว้ในเครื่องนี้</small></span><button class="btn">ออก</button>';row.querySelector('button').onclick=forget;q('fars').closest('.card').append(row)}
+})();
+</script><script>
+const $=i=>document.getElementById(i),I={live:'M4 8h3l1.8-2.5h6.4L17 8h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8zM12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 1 0 0-6.4z',clips:'M4 5h16v14H4zM10 9l5 3-5 3z',set:'M4 7h8M17 7h3M14.5 4.5v5M4 12h2M11 12h9M8.5 9.5v5M4 17h7M16 17h4M13.5 14.5v5',sys:'M3 12h4l2.5-6 4.5 12 2.5-6H21',
+bell:'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4',stick:'M10.5 12.5h10V19a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2zM3 4.5l11 4.5M17 8.5l1-2.5M20 9l2-1.5',auto:'M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z',sound:'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',photo:'M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19h16',mask:'M4 4h16v16H4zM4 12h16M12 4v16',screen:'M5 4h14v12H5zM9 20h6M12 16v4'};
+const svg=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);s.append(p);return s};
+function el(t,o={},...k){const e=Object.assign(document.createElement(t),o);e.append(...k);return e}
+// ---- native side
+let n=0;const open={};
+function done(id,code,text){const f=open[id];delete open[id];f&&f({code,text})}
+const ask=(name,...a)=>new Promise(r=>{const id='c'+ ++n;open[id]=r;App[name](id,...a)});
+let http=(to,path,body,method)=>{method=method||(body?'POST':'GET');body=body?JSON.stringify(body):'';return far&&far.up&&to!='gh'?farHttp(to,method,path,body):ask('call',to,method,path,body)};
+const json=async(...a)=>{const r=await http(...a);if(r.code!=200)throw r;return JSON.parse(r.text)};
+let synced=false;  // the settings were compared with the recorder's since the start
+let timer;function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3500)}
+function sure(text,yes='ตกลง'){$('dtext').textContent=text;$('dyes').textContent=yes;$('dlg').showModal();return new Promise(r=>{$('dyes').onclick=()=>{$('dlg').close();r(true)};$('dno').onclick=()=>$('dlg').close();$('dlg').onclose=()=>r(false)})}
+// ---- pages
+let page='live',cfg=JSON.parse(App.config()),cam=null,camLast=null,camWhy='',pc=null,pcWhy='',gh=null,ghWhy='',bad=0,masking=false;
+const PAGES={live:'ภาพสด',clips:'คลิป',set:'ตั้งค่า',sys:'ระบบ'};
+for(const[k,v]of Object.entries(PAGES))$('nav').append(el('button',{id:'n-'+k,onclick:()=>go(k)},svg(I[k]),v));
+function go(p){page=p;farWatch();for(const k in PAGES){$('p-'+k).hidden=k!=p;$('n-'+k).setAttribute('aria-current',k==p)}if(masking&&p!='live')mask(false);stopClip();App.live(p=='live');if(p=='clips'){events(true);days()}if(p=='sys')system();paint();document.querySelector('main').scrollTop=0}
+function back(){if($('dlg').open){$('dlg').close();return true}if(!$('big').hidden){$('big').hidden=true;return true}if(document.body.classList.contains('full')){full(false);return true}if(!$('player').hidden){stopClip();return true}if(masking){mask(false);return true}if(managing){manage(false);return true}if(page!='live'){go('live');return true}return false}
+function full(on){document.body.classList.toggle('full',on);App.full(on)}
+$('fullx').onclick=()=>full(!document.body.classList.contains('full'));
+// ---- live picture: the next one is asked for as soon as this one is drawn
+let seq=0,fresh=0;
+function frame(){if(page!='live'||far&&far.up){if(page=='live')showLive(farLive());setTimeout(frame,300);return}if(App.frame)App.frame(seq,$('im'));else $('im').src='/frame?after='+seq+'&t='+Date.now()}
+$('im').onload=()=>{const s=JSON.parse(App.state());seq=s.seq;fresh=Date.now();showLive(s);frame()};
+$('im').onerror=()=>{showLive(JSON.parse(App.state()));setTimeout(frame,250)};
+let hot=0;function showLive(s){const ok=s.age>=0&&s.age<6000,power=s.power.split(',');if(s.event=='pir'&&ok)hot=Date.now();const h=Date.now()-hot<4000;
+$('wait').hidden=ok;hud(ok);if(!ok)$('waitt').textContent=far&&far.up?s.why||'กำลังรับภาพ…':awayNow()?farWhy:!cam&&!pc&&bad>1&&cfg.gh_token_set&&ghWhy&&!/รหัส/.test(s.why)?'ต่อผ่าน GitHub ไม่ได้: '+ghWhy:cfg.cam_url||cfg.pc_url?s.why||'กำลังเชื่อมต่อ…':cfg.gh_token_set?ghWhy||'กำลังเชื่อมต่อ…':'ยังไม่ได้ตั้งค่า ไปที่ ระบบ > การเชื่อมต่อ';
+$('tag').className='tag'+(ok?'':' off');$('tagt').textContent=ok?'สด'+(s.from=='pc'?' ผ่านตัวบันทึก':s.from=='far'?' นอกบ้าน':'')+(power[0]=='battery'?' · ใช้แบต '+power[1]+'%':power[0]=='low'?' · แบตใกล้หมด':''):'ไม่มีภาพ';
+$('seen').hidden=!h;$('seen').textContent='พบการเคลื่อนไหว';$('view').classList.toggle('hot',h)}
+const awayNow=()=>!cam&&!pc&&bad>1&&!!gh;
+// ---- the phone's own network: "wifi", "cell" or "none" (the app says when it changes)
+let lan=App.net?App.net():'wifi',noted='';const note=t=>{if(App.note&&t&&t!=noted)App.note(noted=t)};
+function netChanged(k){lan=k;note('net '+k);if(far)farEnd(far);farNext=farFails=0;cam=k=='wifi'?cam:null;pc=k=='wifi'?pc:null;bad=k=='wifi'?0:2;
+farWhy=k=='none'?'มือถือไม่มีอินเทอร์เน็ต':'กำลังต่อกลับบ้าน…';paint();if(k=='cell')readGh()}
+// ---- away from home: a direct line to the PC (WebRTC). GitHub only carries the two sealed messages that start it
+let far=null,farNext=0,farWhy='กำลังต่อกลับบ้าน…',farFails=0;const pause=ms=>new Promise(r=>setTimeout(r,ms));
+// the camera answers by itself; the PC, when it is on, has the clips too. After a failure the other one is tried
+const farWays=()=>!window.RTCPeerConnection||!cfg.gh_token_set||!cfg.gh_repo||!gh?[]:[gh.away&&cfg.pc_pass_set&&gh.pc!='off'&&'pc',gh.cam&&cfg.cam_pass_set&&'cam'].filter(Boolean);
+const farLive=()=>({age:far.at?Date.now()-far.at:-1,from:'far',event:'none',power:'',motion:0,why:'',...far.live});
+function farWatch(){if(far&&far.up)far.ch.send(JSON.stringify({watch:page=='live'}))}
+function farEnd(L,why){if(far!=L)return;far=null;L.pc&&L.pc.close();for(const a of Object.values(L.asks))a.end({code:0,text:''});$('far').srcObject=null;$('far').hidden=$('fari').hidden=true;$('im').hidden=false;
+if(L.up){App.away(false);cam=pc=null;bad=1;farFails=0}else farFails++;note('end '+L.to+' '+(L.up?'was up':'never up')+' '+(why||''));farWhy=why||'สายหลุด กำลังต่อใหม่…';farNext=Date.now()+(L.up?1000:Math.min(farFails*10000,60000));paint()}
+async function farTry(){if(far||document.hidden||lan=='none'||Date.now()<farNext||cam||pc||!bad)return;const ways=farWays();if(!ways.length){farWhy=!gh?'กำลังเชื่อมต่อ…':!cfg.cam_pass_set?'อยู่นอกบ้าน ใส่รหัสผ่านกล้องที่ ระบบ > การเชื่อมต่อ ก่อน จึงดูภาพสดได้':'กล้องยังไม่ได้เชื่อมกับ GitHub จึงดูจากนอกบ้านไม่ได้';return}
+const to=ways[farFails%ways.length],L=far={to,id:crypto.randomUUID(),asks:{},n:0,at:0,live:{},wait:[],busy:0},mine=()=>{if(far!=L)throw 0};let at='';note('try '+to+' on '+lan);farWhy=to=='cam'?'กำลังต่อถึงกล้อง ราว 10–20 วินาที…':'กำลังต่อถึงตัวบันทึกที่บ้าน ราว 10–20 วินาที…';
+try{const p=L.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});
+const ch=L.ch=p.createDataChannel('ask');ch.binaryType='arraybuffer';ch.onmessage=e=>farHeard(L,e.data);ch.onclose=()=>farEnd(L);if(to=='pc')p.addTransceiver('video',{direction:'recvonly'});
+p.ontrack=e=>{$('far').srcObject=new MediaStream([e.track]);const tick=()=>{if(far!=L)return;L.at=Date.now();L.n++;$('far').requestVideoFrameCallback(tick)};$('far').requestVideoFrameCallback(tick)};
+p.onconnectionstatechange=()=>{if(p.connectionState=='failed')farEnd(L,L.up?'':'เครือข่ายนี้ไม่ยอมให้ต่อตรง ลองสลับ Wi-Fi กับเน็ตมือถือ')};
+await p.setLocalDescription(await p.createOffer());for(let i=0;i<30&&p.iceGatheringState!='complete';i++)await pause(100);mine();{const t=p.localDescription.sdp.split('\n').filter(l=>l.startsWith('a=candidate')).map(l=>l.split(' ')).map(w=>w[7]+(w[4].includes(':')?6:4));note('ways '+([...new Set(t)].join(' ')||'none'))}
+const s=await ask('seal',to,JSON.stringify({id:L.id,sdp:p.localDescription.sdp}));if(s.code!=200)throw s.text;mine();
+const c=await http('gh','/issues/'+(gh.away||cfg.gh_issue||1)+'/comments',{body:(to=='cam'?'cam-offer ':'offer ')+s.text});note('asked '+c.code);if(c.code!=201)throw 'ส่งคำขอผ่าน GitHub ไม่ได้ ('+c.code+')';at='/issues/comments/'+JSON.parse(c.text).id;mine();
+let a='';for(let i=0;i<25&&!a;i++){await pause(1500);mine();const g=await http('gh',at);if(g.code==200){const b=JSON.parse(g.text).body||'';if(b.startsWith('answer '))a=b.slice(7);else if(b=='refused')throw to=='cam'?'รหัสผ่านกล้องในแอปไม่ตรงกับในกล้อง':'รหัสผ่านเว็บของตัวบันทึกในแอปไม่ตรงกับที่บ้าน';else if(b=='busy')throw 'มีคนดูอยู่เต็มแล้ว'}}
+if(!a)throw to=='cam'?'กล้องไม่ตอบ ตรวจไฟและ Wi-Fi ของกล้อง':'ตัวบันทึกที่บ้านไม่ตอบ';const u=await ask('unseal',to,a);if(u.code!=200)throw 'คำตอบอ่านไม่ได้';const d=JSON.parse(u.text);if(d.for!=L.id)throw 'คำตอบอ่านไม่ได้';mine();
+note('answered');at='';await p.setRemoteDescription({type:'answer',sdp:d.sdp});for(let i=0;i<200&&ch.readyState!='open';i++){await pause(100);mine()}if(ch.readyState!='open')throw 'เครือข่ายนี้ไม่ยอมให้ต่อตรง ลองสลับ Wi-Fi กับเน็ตมือถือ';
+L.up=true;note('up '+to);L.home=Date.now();App.away(true);$('im').hidden=true;$(to=='cam'?'fari':'far').hidden=false;if(to=='pc')$('far').play().catch(()=>{});farWatch();if(page=='clips'){events(true);days()}}
+catch(e){farEnd(L,typeof e=='string'?e:'ต่อไม่สำเร็จ กำลังลองใหม่')}
+if(at)http('gh',at,null,'DELETE')}
+function farPic(L,m){const p=L.pic;if(!p)return;p.parts.push(m.slice(4));p.got+=m.byteLength-4;if(p.got<p.size)return;L.pic=null;L.last=new Blob(p.parts,{type:'image/jpeg'});L.at=Date.now();L.n++;L.pics=(L.pics||0)+1;
+if(L.drawing)return;L.drawing=true;const u=URL.createObjectURL(L.last),i=$('fari');i.onload=i.onerror=()=>{URL.revokeObjectURL(u);L.drawing=false};i.src=u}
+function farHeard(L,m){if(typeof m!='string'){const n=new DataView(m).getUint32(0);if(n==0xFFFFFFFF)return farPic(L,m);const a=L.asks[n];if(a){a.parts.push(m.slice(4));a.got+=m.byteLength-4;if(a.got>=a.head.size)a.end()}return}
+const d=JSON.parse(m);if(d.pic)L.pic={size:d.pic,got:0,parts:[]};if(d.live){const{ok,...x}=d.live;L.live=x;return}const a=L.asks[d.id];if(a){a.head=d;if(!d.size)a.end()}}
+// one question to the recorder, at most 6 at a time; the answer as a Blob
+async function farAsk(method,path,body=''){const L=far;if(!L||!L.up)return{code:0,text:''};if(L.busy>5)await new Promise(r=>L.wait.push(r));L.busy++;
+const r=await new Promise(end=>{const id=++L.n+1e6;const a=L.asks[id]={parts:[],got:0,end:x=>{delete L.asks[id];clearTimeout(t);end(x||{code:a.head.code,blob:new Blob(a.parts,{type:a.head.type})})}},t=setTimeout(()=>a.end({code:0,text:''}),path=='/api/firmware'?130000:/^.clip/.test(path)?180000:30000);
+if(far==L&&L.ch.readyState=='open')L.ch.send(JSON.stringify({id,method,path,body}));else a.end({code:0,text:''})});L.busy--;L.wait.shift()?.();return r}
+async function farHttp(to,method,path,body){const r=to=='cam'?await farAsk('POST','/api/camera',JSON.stringify({method,path,body})):await farAsk(method,path,body);if(!r.blob)return r;const text=await r.blob.text();if(to!='cam')return{code:r.code,text};return r.code==200?JSON.parse(text):{code:r.code,text:''}}
+async function farSave(blob,name,type){const by=600000;let r;for(let i=0;i<blob.size;i+=by){const u=await new Promise(f=>{const x=new FileReader();x.onload=()=>f(x.result);x.readAsDataURL(blob.slice(i,i+by))}),end=i+by>=blob.size;r=await ask('piece',i==0,u.slice(u.indexOf(',')+1),end?name:'',type);if(r.code!=200)break}return r||{code:0,text:'ไม่มีข้อมูล'}}
+document.addEventListener('visibilitychange',()=>{const L=far;if(document.hidden&&L)setTimeout(()=>{if(document.hidden)farEnd(L)},15000);else farNext=0});
+// ---- quick buttons
+const T={};function tile(k,icon,name,f){T[k]=el('button',{onclick:f},svg(I[icon]),name);$('tiles').append(T[k])}
+tile('pir_beep','bell','เสียงเตือน',()=>flip('pir_beep'));
+tile('pir_scare','auto','ฟาดอัตโนมัติ',async()=>{if(!val('pir_scare')&&!await sure('ไม้จะเหวี่ยงเองทุกครั้งที่เซนเซอร์จับได้ ไม้ต้องติดในจุดที่คนและสัตว์เอื้อมไม่ถึง','เปิดใช้'))return;flip('pir_scare')});
+tile('try','stick','ลองฟาด',async()=>{if(!await sure('ไม้จะเหวี่ยงทันที ไม่มีใครหรือสัตว์อยู่ใกล้ไม้ใช่ไหม','ฟาด'))return;const r=await http('cam','/scare',{});toast(r.code!=200?'สั่งไม่ได้':r.text=='ok'?'กำลังฟาด':'เพิ่งฟาดไป รอสักครู่')});
+tile('beep','sound','ลองเสียง',async()=>{const r=await http('cam','/beep',{});if(r.code!=200)toast('สั่งไม่ได้')});
+tile('photo','photo','บันทึกภาพ',async()=>{const name='CoreS3_'+stamp(new Date());if(!far||!far.up)return toast((await ask('photo',name)).text);const r=far.to=='cam'?{code:far.last?200:0,blob:far.last}:await farAsk('GET','/frame?after=x');toast(r.code==200?(await farSave(r.blob,name+'.jpg','image/jpeg')).text:'ยังไม่มีภาพ')});
+tile('screen_on','screen','จอกล้อง',()=>flip('screen_on'));
+tile('mask','mask','โซนตรวจ',()=>mask(true));
+// the same buttons over the picture when it fills the screen
+const Q={};for(const k of['photo','beep','pir_beep','try']){const b=T[k];$('quick').append(Q[k]=el('button',{ariaLabel:b.textContent,title:b.textContent,onclick:()=>b.click()},b.querySelector('svg').cloneNode(true)))}
+// over the picture: the time, the Wi-Fi of the camera, the sensor, and a red dot while it is recorded
+function hud(ok){const h=$('hud'),c=cam;h.hidden=!ok||masking;if(h.hidden)return;const w=c?(c.rssi>=-55?3:c.rssi>=-65?2:c.rssi>=-75?1:0):-1,now=new Date(),key=[now.getHours(),now.getMinutes(),w,c&&c.pir,pc&&pc.recording].join();if(h.key==key)return;h.key=key;
+const arc=(n,d)=>`<path d="${d}"${n>w?' class="dim"':''}/>`;h.innerHTML=(pc&&pc.recording?'<i title="กำลังบันทึก"></i>':'')+`<span>${pad(now.getHours())}:${pad(now.getMinutes())}</span>`+(c?`<svg role="img" aria-label="Wi-Fi ${+c.rssi} dBm">${arc(0,'M12 19v.1')+arc(1,'M8.500 15.500a5 5 0 0 1 7 0')+arc(2,'M5.500 12a9.500 9.500 0 0 1 13 0')+arc(3,'M2.500 8.500a14 14 0 0 1 19 0')}</svg><svg role="img" aria-label="เซนเซอร์${c.pir?'พบแล้ว':'ว่าง'}" class="${c.pir?'on':'dim'}"><path d="M13 4.500a1.500 1.500 0 1 0 .1 0M9 21l2.500-6 3 2.500V21M8 11l3-3 3 1 1.500 3H18M11.500 15l1-6"/></svg>`:'')}
+// the newest clips of today, also from outside
+let newsAt=0,newsKey='';async function news(){if(page!='live'||!pc||document.hidden||Date.now()-newsAt<20000)return;newsAt=Date.now();const r=await http('pc','/api/events?day='+today());if(r.code!=200){newsAt=0;return}
+const l=JSON.parse(r.text).filter(e=>e.state=='done'&&e.kind!='offline').slice(0,3),k=l.map(e=>e.id).join();if(k==newsKey)return;newsKey=k;$('newsbox').hidden=!l.length;$('news').replaceChildren(...l.map(e=>el('button',{ariaLabel:'เล่นคลิป '+hm(e.start),onclick(){go('clips');play(e)}},thumb(e),el('b',{textContent:hm(e.start).slice(0,5)}))))}
+const pad=x=>String(x).padStart(2,'0'),stamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+// what was just set counts until the camera says the same: its answers may be older, or late behind a weak Wi-Fi
+const want={},val=k=>want[k]?want[k].v:cam?cam.settings[k]:camLast?camLast.last[k]:gh?gh.on[k]??gh.num[k]:undefined,flip=k=>set(k,!val(k));
+const GHNUM={beep_volume:'เสียงเตือน',volume:'เสียงฟาด',strikes:'จำนวนฟาด'};
+let sets=0;
+const same=(a,b)=>typeof b=='number'?Math.abs(a-b)<.001:String(a)==String(b);
+function settle(){for(const k in want){const w=want[k];if(same(cam.settings[k],w.v)&&!(cam.waiting||[]).includes(k))delete want[k];else if(Date.now()>w.until){delete want[k];toast('กล้องยังไม่ได้รับค่าที่ตั้ง ลองอีกครั้ง')}else cam.settings[k]=w.v}}
+async function set(k,v){if(v===undefined)return;sets++;const d={[k]:v},hub=pc&&!(far&&far.to=='cam');
+if(cam||hub){const w=want[k]={v,until:Infinity};if(cam)cam.settings[k]=v;paint();let r={code:0};
+if(hub&&!far&&!App.web){const x=await http('pc','/api/camera',{method:'POST',path:'/settings',body:JSON.stringify(d)});r=x.code==200?JSON.parse(x.text):{code:0}}  // the recorder keeps trying when the camera is away for a moment
+if(!r.code)r=await http('cam','/settings',d);sets++;
+if(r.code==200){w.until=Date.now()+15000;return true}
+if(r.code==202){w.until=Date.now()+864e5;toast(cam?'กล้องตอบช้า ตัวบันทึกจำไว้แล้ว จะส่งให้กล้องเอง':'กล้องหลุดอยู่ ตัวบันทึกจำไว้แล้ว จะส่งให้เมื่อกล้องกลับมา');return true}
+if(want[k]==w){delete want[k];if(cam)http('cam','/status').then(r=>{if(r.code==200&&!want[k]){cam=JSON.parse(r.text);settle();paint()}})}paint();toast('กล้องไม่ตอบ ยังไม่ได้บันทึก ลองอีกครั้ง');return false}
+if(!gh){toast('ติดต่อกล้องไม่ได้');return}
+const at='/issues/'+(cfg.gh_issue||1);let r;
+if(k in GHNUM)r=await http('gh',at+'/comments',{body:GHNUM[k]+' '+v});
+else{const i=await http('gh',at);if(i.code==200){const b=JSON.parse(i.text).body,nb=b.replace(new RegExp('^([-*] \\[)[ xX](\\] .*<!--'+k+'-->)','m'),'$1'+(v?'x':' ')+'$2');if(nb==b){toast('แผงยังไม่มีคำสั่งนี้');return}r=await http('gh',at,{body:nb},'PATCH')}else r=i}
+if(r.code<300&&r.code){if(k in GHNUM)gh.num[k]=v;else gh.on[k]=v;toast('ส่งคำสั่งแล้ว มีผลภายในราว 1 นาที');paint()}else toast('ส่งคำสั่งผ่าน GitHub ไม่ได้')}
+// ---- parts of the picture that are not watched
+// the finger paints what is watched; the camera keeps what is not (mask). Nothing painted = the whole picture
+const ALL=(1n<<48n)-1n;let bits=0n,brush=null;for(let i=0;i<48;i++)$('grid').append(el('button',{ariaLabel:'ช่อง '+(i+1),onkeydown(e){if(e.key==' '||e.key=='Enter'){e.preventDefault();bits^=1n<<BigInt(i);cells()}}}));
+const dab=e=>{const r=$('grid').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*6);if(x<0||x>7||y<0||y>5)return;const b=1n<<BigInt(y*8+x);if(brush===null)brush=!(bits&b);bits=brush?bits|b:bits&~b;cells()};
+$('grid').onpointerdown=e=>{e.preventDefault();$('grid').setPointerCapture(e.pointerId);brush=null;dab(e)};$('grid').onpointermove=e=>{if(brush!==null)dab(e)};$('grid').onpointerup=$('grid').onpointercancel=()=>brush=null;
+function cells(){[...$('grid').children].forEach((b,i)=>b.ariaPressed=String(!!(bits>>BigInt(i)&1n)))}
+let lastMask;function mask(on){if(cam)lastMask=cam.settings.mask;if(on&&(val('mask')??lastMask)===undefined){toast('ติดต่อกล้องไม่ได้ รอสักครู่');return}masking=on;$('grid').hidden=$('maskbar').hidden=!on;$('tiles').hidden=on;if(on){const m=BigInt('0x'+(val('mask')??lastMask??'0'));bits=m?~m&ALL:0n;cells()}}
+$('mno').onclick=()=>mask(false);$('mall0').onclick=()=>{bits=0n;cells()};
+$('myes').onclick=async()=>{const m=(bits?~bits&ALL:0n).toString(16).padStart(12,'0');mask(false);toast('กำลังบันทึก…');if(await set('mask',m)&&!(want.mask?.until>Date.now()+6e4))toast('บันทึกแล้ว')};
+// ---- settings
+const S=(k,t,lo,hi,by,f=v=>v)=>({k,t,lo,hi,by,f}),C=(k,t,ask)=>({k,t,tick:1,ask}),P=(k,t,list)=>({k,t,list}),sec=v=>v+' วิ',A=d=>({...d,auto:1});
+const GROUPS=[['เสียง',[C('pir_beep','เสียงเตือนตอนเซนเซอร์จับได้'),S('beep_volume','ความดังเตือน',0,100,5),S('beep_every_s','ปี๊บทุก',1,10,1,sec),S('volume','ความดังฟาด',0,100,5)]],
+['ไม้ฟาด',[C('pir_scare','ฟาดอัตโนมัติ','ไม้จะเหวี่ยงเองทุกครั้งที่เซนเซอร์จับได้ ไม้ต้องติดในจุดที่คนและสัตว์เอื้อมไม่ถึง'),S('servo_rest','ตำแหน่งพัก',900,2100,20),S('servo_hit','ตำแหน่งฟาด',900,2100,20),S('strikes','จำนวนฟาด',1,8,1,v=>v+' ที'),S('strike_pause_s','เว้นก่อนฟาดซ้ำ',5,120,5,sec)]],
+['ค่าเกณฑ์การตรวจจับ',[C('pir_confirm','เตือนเมื่อภาพขยับด้วยเท่านั้น'),S('pir_mv','แรงดันที่ถือว่าเซนเซอร์จับได้',200,3000,100,v=>(v/1000).toFixed(1)+' V'),S('pir_hold_ms','ต้องจับได้นานเกิน',0,3000,100,v=>(v/1000).toFixed(1)+' วิ'),S('pir_gap_s','เว้นก่อนจับครั้งใหม่',0,120,5,sec),S('motion','ภาพขยับเกิน',.5,30,.5,v=>(+v).toFixed(1)+'%'),S('battery_low','ถือว่าแบตต่ำเมื่อต่ำกว่า',10,50,5,v=>v+'%')]],
+['ภาพกล้อง',[C('quality_auto','ปรับความชัดเองตามความเร็ว Wi-Fi'),S('quality','ความชัด (ถ้าปรับเอง คือค่าสูงสุด)',20,90,5),A(S('fps_want','ความลื่นที่ต้องการ',1,8,1,v=>v+' ภาพ/วิ')),A(S('quality_min','ความชัดต่ำสุดที่ยอมได้',20,60,5)),S('fps','ภาพต่อวินาที',1,16,1),S('fps_idle','ภาพต่อวินาทีตอนนิ่ง',0,16,1,v=>v==0?'เท่ากัน':v),C('mirror','กลับซ้ายขวา'),C('flip','กลับหัว')]],
+['จอกล้อง',[C('screen_on','เปิดจอระหว่างทำงาน (ปิดแล้วจอมืดแม้พบการเคลื่อนไหว)'),S('screen_light','แสงจอ',1,9,1),P('screen_off','ดับจอหลัง',[[15,'15วิ'],[60,'1น'],[300,'5น'],[900,'15น'],[0,'ไม่ดับ']])]],
+['แบตเตอรี่',[P('charge_mv','ชาร์จถึง',[[4000,'4.0V'],[4100,'4.1V'],[4200,'4.2V']]),P('charge_ma','กระแสชาร์จ',[[100,'100mA'],[150,'150'],[200,'200']]),C('power_saver','ประหยัดไฟตลอดเวลา')]],
+['พอร์ต IO',[C('port_5v','จ่ายไฟ 5V ออกพอร์ต','ถ้าปิด เซนเซอร์จะดับและกล้องจะไม่รู้ว่ามีใครมา'),P('pir_pin','ขาเซนเซอร์',[[0,'ทุกขา'],[9,'G9'],[8,'G8'],[1,'G1']]),P('servo_pin','ขาเซอร์โว',[[17,'G17'],[18,'G18']]),{pins:1}]]];
+const W=[];let touching=null;
+GROUPS.forEach(([name,list],gi)=>{const box=el('details',{className:'card',open:gi==0},el('summary',{textContent:name}));
+for(const d of list){if(d.pins){box.append(el('div',{className:'row'},el('span',{},'สัญญาณที่ขาตอนนี้',el('small',{id:'pins'}))));continue}
+if(d.tick){const i=el('input',{type:'checkbox',onchange:async()=>{const v=i.checked;if(d.ask&&v==(d.k!='port_5v')&&!await sure(d.ask)){i.checked=!v;return}set(d.k,v)}});box.append(el('label',{className:'row'},el('span',{textContent:d.t}),i));W.push([d,i,v=>i.checked=v])}
+else if(d.list){const s=el('div',{className:'seg'},...d.list.map(([v,t])=>el('button',{textContent:t,onclick:()=>set(d.k,v)})));box.append(el('div',{className:'row'},el('span',{textContent:d.t}),s));W.push([d,s,v=>[...s.children].forEach((b,i)=>b.ariaPressed=String(d.list[i][0]==v))])}
+else{const o=el('output'),i=el('input',{type:'range',min:d.lo,max:d.hi,step:d.by,ariaLabel:d.t}),show=v=>{o.textContent=d.f(v);i.style.setProperty('--p',(Math.min(v,d.hi)-d.lo)/(d.hi-d.lo)*100+'%')};
+i.oninput=()=>{touching=d.k;show(+i.value)};i.onchange=()=>{touching=null;set(d.k,+i.value)};box.append(el('label',{className:'sl'},el('div',{},el('span',{textContent:d.t}),o),i));W.push([d,i,v=>{if(touching==d.k)return;i.value=v;show(v)}])}}
+$('groups').append(box)});
+// ---- what is on the screen follows what is known
+const stat=(box,list)=>box.replaceChildren(...list.map(([k,v,c])=>el('div',{},el('small',{textContent:k}),el('b',{textContent:v,style:c?'color:var(--'+c+')':''}))));
+const dur=s=>s<3600?Math.floor(s/60)+' นาที':s<86400?Math.floor(s/3600)+' ชม. '+Math.floor(s%3600/60)+' น.':Math.floor(s/86400)+' วัน '+Math.floor(s%86400/3600)+' ชม.';
+function paint(){const away=awayNow();$('away').hidden=!away;if(away)$('away').textContent='อยู่นอกบ้าน ระหว่างยังต่อกลับบ้านไม่ได้ สั่งงานผ่าน GitHub ได้ ใช้เวลาราว 1 นาที · '+gh.lines.join(' · ');
+for(const k of['pir_beep','pir_scare','screen_on']){T[k].setAttribute('aria-pressed',!!val(k));T[k].disabled=val(k)===undefined}
+for(const k of['try','beep'])T[k].disabled=!cam;T.mask.disabled=!cam&&!pc;for(const k in Q){Q[k].disabled=T[k].disabled;Q[k].ariaPressed=T[k].getAttribute('aria-pressed')}news();
+$('setnote').hidden=!!cam;$('setnote').textContent=camLast?'กล้องหลุดจาก Wi-Fi ที่บ้าน ตั้งแต่ '+new Date(camLast.seen*1000).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น. ตั้งค่าได้ตามปกติ ตัวบันทึกจะส่งให้เมื่อกล้องกลับมา':pc&&!away?'กล้องหลุดจาก Wi-Fi ที่บ้าน ตัวบันทึกกำลังรอ':away?'นอกบ้านปรับได้เฉพาะ เสียงเตือน ความดัง ฟาดอัตโนมัติ และจำนวนฟาด':'ติดต่อกล้องไม่ได้ ต้องอยู่ Wi-Fi เดียวกับกล้อง'+(camWhy?' ('+camWhy+')':'');
+for(const[d,e,f]of W){const v=val(d.k);for(const x of e.className=='seg'?e.children:[e])x.disabled=v===undefined||!!d.auto&&!val('quality_auto');if(v!==undefined)f(v)}
+const c=cam||{},b=c.battery_pct;
+if(cam){$('pins').textContent=c.pins?`G1 ${(c.pins.g1/1000).toFixed(2)} V · G8 ${(c.pins.g8/1000).toFixed(2)} V · G9 ${(c.pins.g9/1000).toFixed(2)} V · G17 ${c.pins.g17} · G18 ${c.pins.g18}`+(c.port_mv===undefined||c.port_mv<0?'':' · ไฟ 5V '+(c.port_mv>2000?'มี':'ไม่มี')):'ต้องอัปเดตเฟิร์มแวร์กล้อง';
+const wifi=['สัญญาณ Wi-Fi',(c.rssi>=-55?'ดีมาก':c.rssi>=-65?'ดี':c.rssi>=-75?'พอใช้':'อ่อน')+' '+c.rssi+' dBm',c.rssi<-75?'warn':''],pir=['เซนเซอร์',c.port_dead?'ไม่มีไฟ 5V':c.pir_stuck?'ค้าง ตรวจสาย':c.pir?'พบแล้ว':'ว่าง',c.port_dead||c.pir_stuck?'bad':c.pir?'acc':''],batt=['แบตเตอรี่',b<0?'ไม่มี':b+'%'+(c.charging?' กำลังชาร์จ':c.usb?'':' ใช้แบตอยู่'),c.usb?'':'warn'];
+stat($('mini'),[pir,['เซนเซอร์จับได้',c.pir_events+' ครั้ง'],['ภาพขยับ',(+c.motion).toFixed(1)+'%'],wifi,['ความเร็วภาพ',(+c.fps).toFixed(1)+' ภาพ/วิ']]);
+stat($('stat'),[['ความเร็วภาพ',(+c.fps).toFixed(1)+' ภาพ/วิ',c.camera_ok?'':'bad'],wifi,batt,['ความร้อนชิป',Math.round(c.chip_temp)+' °C',c.chip_temp>80?'warn':''],pir,['ฟาดไปแล้ว',c.scares+' ครั้ง'],...(c.quality?[['ความชัดตอนนี้',c.quality+(c.settings.quality_auto?' ปรับเอง':'')],['ส่งออกได้',c.stream_clients||c.away_lines?(+c.fps_sent).toFixed(1)+' ภาพ/วิ · '+c.kb_s+' kB/s':'ไม่มีคนดู']]:[]),['ความสว่าง',c.brightness],['ผู้ชมตอนนี้',c.stream_clients],['ทำงานมาแล้ว',dur(c.uptime_s)],['เปิดใหม่เพราะ',c.restart_why||c.reset]])}
+else{const l=[['กล้อง',cfg.cam_url?'ติดต่อไม่ได้':'ยังไม่ได้ตั้ง','warn'],['ตัวบันทึก',pc?'ทำงานอยู่':cfg.pc_url?'ติดต่อไม่ได้':'ยังไม่ได้ตั้ง',pc?'':'warn']];stat($('mini'),l);stat($('stat'),l)}
+powerCard(c);$('reboot').disabled=!cam;$('wifi').disabled=!cam&&!(pc&&!far);$('csetup').disabled=!cam||!!far;if(cam&&cam.wifi)$('wnow').textContent=cam.wifi+' · จำไว้ '+cam.wifi_known+' วง เลือกวงที่แรงสุดเอง';$('pcset').disabled=!pc||!!far;
+$('pcs').textContent=pc?(pc.recording?'กำลังบันทึก':pc.online?'พร้อมบันทึก':pc.why)+' · มือถือ '+word(pc.phone)+' · คลาวด์ '+word(pc.cloud):cfg.pc_url?'ติดต่อไม่ได้ '+pcWhy:'ยังไม่ได้ตั้ง';
+$('ghs').textContent=gh?gh.lines.join(' · '):cfg.gh_token_set?ghWhy||'กำลังตรวจ':'ยังไม่ได้ใส่โทเคน';$('ghopen').disabled=!cfg.gh_repo;
+$('fars').textContent=far&&far.up?(far.to=='cam'?'กำลังดูจากนอกบ้าน ต่อตรงถึงกล้อง':'กำลังดูจากนอกบ้าน ต่อตรงกับตัวบันทึก'):App.site?farWhy:App.web?(pc?word(pc.away):'-'):!cfg.gh_token_set?'ใส่โทเคน GitHub ในหัวข้อ การเชื่อมต่อ ก่อน':farWays().length?'พร้อม ต่อให้เองเมื่อออกนอกบ้าน'+(gh.cam?' ไม่ต้องเปิดตัวบันทึก':' ต้องเปิดตัวบันทึกไว้'):pc&&pc.away?'ที่ตัวบันทึก: '+word(pc.away):'กำลังตรวจ';
+const g=c&&c.github;$('cgh').textContent=!cam?'ต้องติดต่อกล้องได้ก่อน':g===undefined?'ต้องอัปเดตเฟิร์มแวร์กล้อง':g=='on'?'เชื่อมแล้ว สั่งงานและดูสดได้โดยไม่ต้องเปิดตัวบันทึก':g=='off'?'ยังไม่มีโทเคน':g;$('cghgo').disabled=!cam||g===undefined||!!far;$('cghgo').hidden=!!App.site||!App.web&&!cfg.gh_token_set;if(App.web){$('cghgo').textContent='ใส่โทเคน';$('cghgo').disabled=!pc}}
+// the supply: where it comes from, what is wrong and what to do about it
+const left=m=>m<0||m===undefined?'':' เหลือราว '+(m<90?m+' นาที':Math.round(m/60)+' ชม.'),ago=s=>s<90?'เมื่อกี้':s<5400?Math.round(s/60)+' นาทีก่อน':s<172800?Math.round(s/3600)+' ชม.ก่อน':Math.round(s/86400)+' วันก่อน';
+function powerSay(c){if(!c.usb)return['bad','ไม่มีไฟเข้ากล้อง ใช้แบตอยู่ '+c.battery_pct+'%'+left(c.minutes_left)+' · ตรวจอะแดปเตอร์ 12V หัวเสียบ และสวิตช์ที่ฐาน'];
+if(c.port_dead)return['bad','พอร์ตไม่มีไฟ 5V เซนเซอร์และเซอร์โวไม่ทำงาน ตรวจสายที่ฐาน'];
+if(c.vbus_mv>0&&c.vbus_mv<4500)return['warn','ไฟเข้าอ่อน '+(c.vbus_mv/1e3).toFixed(2)+' V อะแดปเตอร์หรือสายอาจจ่ายไม่พอ'];
+return['ok',c.from_base?'ปกติ มีไฟมาทางฐาน DIN (ถ้าเสียบ USB-C อยู่ด้วย จะแยกไม่ได้ว่าใช้ไฟจากทางไหน)':'ปกติ กล้องได้ไฟจาก USB-C']}
+function powerIcon(c){const b=$('pwri');b.hidden=!cam;if(!cam)return;const[k,t]=powerSay(c),n=Math.max(0,Math.min(100,c.battery_pct)),low=!c.usb&&n<=20,bad=k=='bad'&&c.usb;b.setAttribute('aria-label',t);
+b.innerHTML=(c.battery_pct<0?'':`<svg viewBox="0 0 40 20"><defs><clipPath id="pc"><rect width="${36*n/100}" height="20"/></clipPath></defs><g stroke="none"><rect width="36" height="20" rx="6.5" fill="#fff" opacity=".3"/><rect width="36" height="20" rx="6.5" clip-path="url(#pc)" fill="${low?'#ff453a':c.usb?'#0a84ff':'#fff'}"/><path d="M37.5 7c1.600.5 2.500 1.600 2.500 3s-.9 2.500-2.500 3z" fill="#fff" opacity=".4"/><text x="18" y="15" text-anchor="middle" font-size="14" font-weight="700" fill="${!c.usb&&!low&&n>60?'#000':'#fff'}">${n}</text></g></svg>`)
++(bad?'<svg viewBox="0 0 20 20" style="color:#ff453a"><path d="M10 3v9M10 16.500v.1" stroke-width="2.600"/></svg>':c.usb?'<svg viewBox="0 0 14 20"><path d="M8.600 1.500L1.500 11.500h4.700l-.9 7L12.500 8.500H7.700z" fill="#0a84ff" stroke="none"/></svg>':'')}
+$('pwri').onclick=()=>go('sys');
+function powerCard(c){powerIcon(c);if(!cam){$('pwrsay').textContent='ต้องติดต่อกล้องได้ก่อน';$('pwrsay').className='note';stat($('pwr'),[]);$('pwrlog').hidden=true;return}
+const[k,t]=powerSay(c);$('pwrsay').textContent=t;$('pwrsay').className='note'+(k=='ok'?' fine':'');
+stat($('pwr'),[['ไฟเข้า',!c.usb?'ไม่มี':c.from_base===undefined?'มี':c.from_base?'ฐาน DIN':'USB-C',c.usb?'':'bad'],['แรงดันที่เข้า',c.vbus_mv?(c.vbus_mv/1e3).toFixed(2)+' V':'-',k=='warn'?'warn':''],['แบตเตอรี่',c.battery_pct<0?'ไม่มี':c.battery_pct+'%'+(c.battery_mv?' · '+(c.battery_mv/1e3).toFixed(2)+' V':'')],['การชาร์จ',c.charging?'กำลังชาร์จ':c.usb?'เต็มหรือพัก':'ไม่ได้ชาร์จ',c.usb?'':'warn'],['ไฟ 5V ที่พอร์ต',c.port_mv>2000?'มี':c.port_mv<0||c.port_mv===undefined?'ไม่ทราบ':'ไม่มี',c.port_mv<=2000&&c.port_mv>=0?'bad':'']]);
+const l=c.power_log||[];$('pwrlog').hidden=!l.length;$('pwrlog').replaceChildren(...l.slice(-6).reverse().map(([s,t])=>el('div',{className:'row'},el('span',{textContent:t}),el('small',{textContent:ago(s)}))))}
+const word=v=>v=='on'?'เปิด':v=='off'?'ยังไม่ตั้ง':v;
+// ---- asks the three places
+const why=r=>r.code==401?'รหัสไม่ถูก':r.code==0?'':'ผิดพลาด '+r.code;
+async function pollCam(){if(document.hidden)return setTimeout(pollCam,1000);
+if(far&&far.up&&Date.now()-far.home>30000){far.home=Date.now();if((await ask('call','cam','GET','/status','')).code==200)farEnd(far)}  // home again: the short way
+if(cfg.cam_url||far&&far.up){const was=sets,r=await http('cam','/status');if(r.code==200){if(!touching&&was==sets){cam=JSON.parse(r.text);settle();camLast=null}bad=0;camWhy=''}else{camWhy=why(r);try{const l=JSON.parse(r.text);if(l.last)camLast=l}catch{}if(++bad>1||lan=='cell'){cam=null;bad=Math.max(bad,2)}}}else{cam=null;bad=2}paint();farTry();setTimeout(pollCam,cam?2000:4000)}
+// the recorder went to another computer: the camera knows from where it is recorded
+async function moved(){const a=cam&&cam.recorder_at||'';if(!/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+:\d+$/.test(a)||cfg.pc_url=='http://'+a)return;const r=await ask('save',JSON.stringify({pc_url:'http://'+a}));if(r.code==200)fill()}
+async function pollPc(){if(document.hidden)return setTimeout(pollPc,1000);if(cfg.pc_url||far&&far.up){const r=await http('pc','/api/state');if(r.code==200){pc=JSON.parse(r.text);pcWhy='';if(!far&&App.notes){const t=App.notes();if(t)ask('call','pc','POST','/api/app-log',JSON.stringify({text:t})).then(r=>{if(r.code==200)App.noted(t.length)})}if(!synced&&!App.web&&!far){synced=true;ask('auto','').then(r=>{if(r.code==200&&r.text=='new')fill()})}}else{pc=null;pcWhy=why(r);if(!r.code&&!far&&cfg.pc_url)await moved()}}else pc=null;if(page=='clips')events();setTimeout(pollPc,5000)}
+async function pollGh(){if(document.hidden)return setTimeout(pollGh,1000);await readGh();setTimeout(pollGh,cam?60000:20000)}
+async function readGh(){if(cfg.gh_token_set&&cfg.gh_repo){const r=await http('gh','/issues/'+(cfg.gh_issue||1));if(r.code==200){const b=JSON.parse(r.text).body||'',on={},num={};for(const m of b.matchAll(/^[-*] \[([ xX])\] .*<!--(\w+)-->/gm))on[m[2]]=m[1]!=' ';for(const[k,w]of Object.entries(GHNUM)){const m=b.match(new RegExp(w+' (\\d+)(?= ·|\\n|$)','m'));if(m)num[k]=+m[1]}
+const at=r.text&&b.match(/อัปเดตเมื่อ ([\d/]+ [\d:]+)/);const aw=b.match(/<!--away:(\d+)-->/);gh={on,num,away:aw?aw[1]:'',cam:b.includes('<!--cam-->'),pc:(b.match(/<!--pc:(\w+)-->/)||[])[1],lines:b.split('\n').filter(l=>/^\*\*(กล้อง|คำสั่งล่าสุด)/.test(l)).map(l=>l.replace(/\*\*|<!--.*?-->/g,'')).concat(at?['ข้อมูลเมื่อ '+at[1]]:[])};ghWhy=''}else{gh=null;ghWhy=r.code==401?'โทเคนไม่ถูกหรือหมดอายุ':r.code==404?'ไม่พบแผง หรือโทเคนไม่มีสิทธิ์':lan=='cell'?'แอปนี้ใช้เน็ตมือถือไม่ได้ เปิด "ข้อมูลมือถือ" ให้แอปกล้อง CoreS3 ในการตั้งค่าของมือถือ':lan=='none'?'มือถือไม่มีอินเทอร์เน็ต':'ติดต่อ GitHub ไม่ได้';note('github '+r.code+' on '+lan)}paint();farTry()}else gh=null}
+// ---- clips
+const KIND={pir:'เซนเซอร์พบคนหรือสัตว์',motion:'ภาพมีการเคลื่อนไหว',light:'แสงเปลี่ยนกะทันหัน'},hm=t=>new Date(t*1e3).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),len=s=>s<60?Math.round(s)+' วินาที':Math.floor(s/60)+' นาที '+Math.round(s%60)+' วินาที',gb=b=>(b/1e9).toFixed(1)+' GB';
+const today=()=>stamp(new Date()).slice(0,10);let last='',cur=null;$('day').value=today();$('day').onchange=()=>{sel.clear();events(true)};
+// the sealed copies on GitHub (recorder/clips.py), for when the PC does not answer
+let onCloud=false,cloud={at:0,days:[],lists:{},cam:[]};
+async function cloudDays(){if(Date.now()-cloud.at<60000)return true;const own=await ask('call','gh','GET','/releases/tags/clips-cam',''),r=await ask('call','gh','GET','/releases/tags/clips-index','');if(![200,404].includes(own.code)||![200,404].includes(r.code))return false;cloud.cam=own.code==200?JSON.parse(own.text).assets.map(a=>({a,m:a.name.match(/^cam_(\d{10})_(\d+)$/)})).filter(x=>x.m&&(x.a.state||'uploaded')=='uploaded').map(({a,m})=>({id:'c'+a.id,asset:a.id,name:a.name,start:+m[1],end:+m[1]+ +m[2],kind:'pir',bytes:a.size,state:'done',cam:true})):[];const d={};if(r.code==200)for(const a of JSON.parse(r.text).assets)if((a.state||'uploaded')=='uploaded'){const[day,n]=a.name.split('_');if(!d[day]||+n>d[day].n)d[day]={day,n:+n,id:a.id,name:a.name}}for(const e of cloud.cam){const day=stamp(new Date(e.start*1e3)).slice(0,10);d[day]=d[day]||{day}}cloud.days=Object.values(d).sort((a,b)=>a.day<b.day?1:-1);cloud.at=Date.now();return true}
+async function cloudDay(){if(!App.cloudDay||!cfg.gh_token_set||!await cloudDays())return false;const day=$('day').value,d=cloud.days.find(x=>x.day==day);let text='[]';if(d&&d.id&&cfg.pc_pass_set){if(!cloud.lists[d.name]){const r=await ask('cloudDay',String(d.id),d.name);if(r.code!=200){cloud.at=0;return false}cloud.lists[d.name]=JSON.stringify(JSON.parse(r.text).map(e=>({...e,id:'c'+e.asset,state:'done'})))}text=cloud.lists[d.name]}
+const own=cloud.cam.filter(e=>stamp(new Date(e.start*1e3)).slice(0,10)==day);if(own.length)text=JSON.stringify(JSON.parse(text).concat(own).sort((a,b)=>b.start-a.start));
+if(page!='clips'||!$('player').hidden||day!=$('day').value)return true;if(!onCloud){onCloud=true;last='';sel.clear()}showClips(text);$('disk').textContent='ตัวบันทึกไม่ตอบ กำลังแสดงคลิปบนคลาวด์ ซึ่งเก็บเฉพาะที่เซนเซอร์พบคนหรือสัตว์';dayRows(cloud.days.map(x=>({day:x.day})));return true}
+async function cloudGet(e){const r=await ask('cloudClip',String(e.asset),e.name);return r}
+async function events(anew){if(anew)last='';if(!$('player').hidden)return;const r=await http('pc','/api/events?day='+$('day').value);$('disk').textContent=pc?`${pc.clips} คลิป ใช้ ${gb(pc.used)} · ดิสก์เหลือ ${gb(pc.free)} · เก็บ ${pc.keep_days} วัน หรือ ${pc.keep_gb} GB`:'';
+if(r.code!=200&&await cloudDay())return;onCloud=false;if(r.code!=200){last='';$('clips').replaceChildren(el('div',{className:'note',textContent:r.text=='not set'?'ยังไม่ได้ตั้งที่อยู่ตัวบันทึก ไปที่ ระบบ > การเชื่อมต่อ':r.code==401?'รหัสเว็บของตัวบันทึกไม่ถูก':far&&far.to=='cam'?'ตัวบันทึกปิดอยู่ และอ่านคลิปบนคลาวด์ไม่ได้ ภาพสดและการสั่งงานยังใช้ได้':'ติดต่อตัวบันทึกไม่ได้ และอ่านคลิปบนคลาวด์ไม่ได้ กำลังลองใหม่'}));return}
+showClips(r.text)}
+function showClips(text){if(text==last)return;last=text;const all=JSON.parse(text);shown=all.filter(e=>e.kind!='offline'&&(!managing||!kind||e.kind==kind));$('dsum').textContent=shown.length+' คลิป · '+mb(shown.reduce((s,e)=>s+(e.bytes||0),0));picked();const l=managing?shown:all;$('clips').replaceChildren(...(l.length?l.map(e=>e.kind=='offline'?el('div',{className:'lost',textContent:'กล้องหลุด '+hm(e.start)+(e.state=='open'?' ยังไม่กลับมา':' นาน '+len(e.end-e.start))}):el('button',{className:'clip',disabled:e.state!='done',ariaPressed:managing?String(sel.has(e.id)):null,onclick:()=>managing?pick(e):play(e)},thumb(e),el('span',{},el('b',{textContent:hm(e.start)}),el('br'),KIND[e.kind]||e.kind,el('br'),el('small',{textContent:e.state=='recording'?'กำลังบันทึก':e.state=='lost'?'ไฟล์เสีย':len(e.end-e.start)+' · '+(e.bytes/1e6).toFixed(1)+' MB'+(e.cam?' · กล้องส่งเอง':e.cloud||e.asset?' · อยู่บนคลาวด์':'')})))):[el('p',{textContent:'ไม่มีเหตุการณ์ในวันนี้'})]))}
+const small={};function thumb(e){const id=e.id,i=el('img',{alt:'',loading:'lazy'});if(e.asset){i.src=e.pic?'data:image/jpeg;base64,'+e.pic:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -9 48 42'%3E%3Cpath d='M8 5v14l11-7z' fill='%2338a0ff'/%3E%3C/svg%3E";return i}if(!far||!far.up)i.src='/thumb/'+id;else if(small[id])i.src=small[id];else farAsk('GET','/thumb/'+id).then(r=>{if(r.code==200)i.src=small[id]=URL.createObjectURL(r.blob)});return i}
+async function play(e){cur=e;pics(e);$('list').hidden=true;$('player').hidden=false;$('ptitle').textContent=hm(e.start)+' '+(KIND[e.kind]||'');if(e.asset){toast('กำลังรับคลิป '+mb(e.bytes)+'…');const r=await cloudGet(e);if(cur!=e||$('player').hidden)return;if(r.code!=200)return toast('รับคลิปไม่สำเร็จ ลองใหม่อีกครั้ง');if(e.cam){const f=await filmOpen(e);if(cur!=e||$('player').hidden)return;if(!f)return toast('เปิดคลิปไม่ได้');film=f;$('vid').hidden=true;$('film').hidden=$('fbar').hidden=false;$('fpos').max=f.ms;filmRun(true);return}$('vid').src='/cloud/'+e.asset;return}if(!far||!far.up){$('vid').src='/clip/'+e.id;return}
+toast('กำลังรับคลิป '+(e.bytes/1e6).toFixed(1)+' MB…');const r=await farAsk('GET','/clip/'+e.id);if(cur!=e||$('player').hidden)return;if(r.code!=200)return toast('รับคลิปไม่สำเร็จ');e.blob=r.blob;$('vid').src=URL.createObjectURL(r.blob)}
+// photos of the moment: the first picture of the event, and the one with the most movement (recorder/recorder.py)
+async function picBlob(path){if(far&&far.up){const r=await farAsk('GET',path);return r.code==200?r.blob:null}try{const r=await fetch(path);return r.ok?await r.blob():null}catch{return null}}
+function pics(e){const box=$('pics');box.replaceChildren();box.hidden=!e.pics;if(!e.pics)return;[['/thumb/','ตอนเริ่มเจอ'],['/photo/','ตอนเห็นชัดสุด']].slice(0,e.pics).forEach(([p,t],n)=>{const i=el('img',{alt:t+' '+hm(e.start)});picBlob(p+e.id).then(b=>{if(b&&cur==e)i.src=URL.createObjectURL(i.blob=b)});i.onclick=()=>{if(!i.src)return;$('big').firstChild.src=i.src;$('big').hidden=false};
+box.append(el('figure',{},i,el('figcaption',{},t,el('button',{ariaLabel:'บันทึกภาพ'+t+'ลงมือถือ',title:'บันทึกลงมือถือ',async onclick(){if(!i.blob)return toast('ยังโหลดภาพไม่เสร็จ');toast((await farSave(i.blob,clipName(e)+'_'+(n+1)+'.jpg','image/jpeg')).text||'บันทึกแล้ว')}},svg(I.photo)))))})}
+$('big').onclick=()=>{$('big').hidden=true};
+// a clip of the camera itself (firmware/main/clips.cpp) is a row of pictures with their times
+let film=null;
+async function filmOpen(e){try{const b=await(await fetch('/cloud/'+e.asset)).arrayBuffer(),v=new DataView(b),p=[];if(v.getUint32(0)!=0x434a310a)return null;for(let i=4;i<b.byteLength;){const n=v.getUint32(i+4,true);p.push([v.getUint32(i,true),i+8,n]);i+=8+n}return{b,p,ms:p[p.length-1][0],at:0,n:-1,run:false}}catch{return null}}
+async function filmDraw(f,to){let n=0;while(n+1<f.p.length&&f.p[n+1][0]<=f.at)n++;if(n==f.n||f.busy)return;f.busy=true;try{const[,a,len]=f.p[n],im=await createImageBitmap(new Blob([new Uint8Array(f.b,a,len)],{type:'image/jpeg'}));if(to.width!=im.width)to.width=im.width,to.height=im.height;to.getContext('2d').drawImage(im,0,0);im.close();f.n=n}catch{f.n=n}f.busy=false}
+function filmRun(on){const f=film;if(!f)return;if(on&&f.at>=f.ms)f.at=0;f.run=on;$('fplay').textContent=on?'หยุด':'เล่น';let t=performance.now();const step=now=>{if(film!=f)return;if(f.run){f.at=Math.min(f.ms,f.at+now-t);t=now;$('fpos').value=f.at;if(f.at>=f.ms){f.run=false;$('fplay').textContent='เล่น'}}filmDraw(f,$('film'));if(f.run)requestAnimationFrame(step)};requestAnimationFrame(n=>{t=n;step(n)})}
+$('fplay').onclick=()=>filmRun(!film.run);$('fpos').oninput=()=>{film.at=+$('fpos').value;if(!film.run)filmDraw(film,$('film'))};
+function stopClip(){film=null;for(const i of $('pics').querySelectorAll('img'))if(i.src)URL.revokeObjectURL(i.src);$('pics').replaceChildren();$('big').hidden=true;$('film').hidden=$('fbar').hidden=true;$('vid').hidden=false;const u=$('vid').getAttribute('src')||'';if(u.startsWith('blob:'))URL.revokeObjectURL(u);if(cur)delete cur.blob;$('vid').pause();$('vid').removeAttribute('src');$('vid').load();$('player').hidden=true;$('list').hidden=false}
+$('vid').onerror=()=>{if($('vid').getAttribute('src'))toast('เปิดคลิปไม่ได้')};
+$('pback').onclick=stopClip;$('psave').onclick=async()=>{$('psave').disabled=true;toast('กำลังบันทึก…');const name='CoreS3_'+stamp(new Date(cur.start*1e3));const r=cur.asset?await getClip(cur):cur.blob?await farSave(cur.blob,name+'.mp4','video/mp4'):far&&far.up?{text:'รอรับคลิปให้ครบก่อน'}:await ask('clip',cur.id,name);$('psave').disabled=false;toast(r.text)};
+// ---- files: choose, download, delete
+let managing=false,kind='',shown=[];const sel=new Set(),mb=b=>b<1e9?(b/1e6).toFixed(1)+' MB':gb(b),redraw=()=>{last='';events()},clipName=e=>'CoreS3_'+stamp(new Date(e.start*1e3));
+for(const[k,t]of[['','ทั้งหมด'],['pir','เซนเซอร์'],['motion','ภาพขยับ'],['light','แสง']])$('kinds').append(el('button',{textContent:t,ariaPressed:String(!k),onclick(){kind=k;sel.clear();[...$('kinds').children].forEach(b=>b.ariaPressed=String(b==this));redraw()}}));
+const done1=()=>shown.filter(e=>e.state!='recording'),chosen=()=>shown.filter(e=>sel.has(e.id));
+function picked(){const c=chosen();$('mbar').hidden=!managing;$('msum').textContent=onCloud&&!c.length?'ดาวน์โหลดได้ ส่วนการลบต้องเปิดตัวบันทึก':c.length?`เลือก ${c.length} คลิป · ${mb(c.reduce((s,e)=>s+(e.bytes||0),0))}`:'แตะคลิปที่ต้องการ';$('mget').disabled=!c.length||working;$('mdel').disabled=!c.length||working||onCloud;$('mall').textContent=c.length&&c.length==done1().length?'ไม่เลือกเลย':'เลือกทั้งหมด'}
+let working=false;function manage(on){managing=on;kind='';sel.clear();[...$('kinds').children].forEach((b,i)=>b.ariaPressed=String(!i));$('files').hidden=!on;$('mgo').hidden=on;redraw();picked()}
+function pick(e){sel.has(e.id)?sel.delete(e.id):sel.add(e.id);redraw();picked()}
+$('mgo').onclick=()=>manage(true);$('mend').onclick=()=>manage(false);
+$('mall').onclick=()=>{const l=done1();if(chosen().length==l.length)sel.clear();else l.forEach(e=>sel.add(e.id));redraw();picked()};
+async function getClip(e){if(e.asset){const r=await cloudGet(e);return r.code!=200?r:ask('cloudSave',String(e.asset),clipName(e))}if(!far||!far.up)return ask('clip',e.id,clipName(e));const r=await farAsk('GET','/clip/'+e.id);return r.code==200?farSave(r.blob,clipName(e)+'.mp4','video/mp4'):{code:0}}
+$('mget').onclick=async()=>{const l=chosen().filter(e=>e.state=='done');working=true;picked();let good=0;for(const e of l){toast(`กำลังดาวน์โหลด ${good+1}/${l.length}…`);const r=await getClip(e);if(r.code==200)good++;if(App.web)await pause(900)}working=false;picked();toast(good==l.length?`ดาวน์โหลดแล้ว ${good} คลิป`:`ดาวน์โหลดได้ ${good} จาก ${l.length} คลิป`)};
+$('mdel').onclick=async()=>{const l=chosen();if(!await sure(`ลบ ${l.length} คลิป (${mb(l.reduce((s,e)=>s+(e.bytes||0),0))}) ออกจากตัวบันทึกถาวร กู้คืนไม่ได้`+(l.some(e=>e.cloud)?' สำเนาบนคลาวด์ยังอยู่':''),'ลบถาวร'))return;working=true;picked();let gone=0,bad=false;
+for(let i=0;i<l.length;i+=200){const r=await http('pc','/api/delete',{ids:l.slice(i,i+200).map(e=>e.id)});if(r.code!=200){bad=true;break}gone+=JSON.parse(r.text).deleted}
+working=false;sel.clear();redraw();days();toast(bad&&!gone?'ลบไม่ได้ ติดต่อตัวบันทึกไม่ได้':gone==l.length?`ลบแล้ว ${gone} คลิป`:`ลบได้ ${gone} จาก ${l.length} คลิป ไฟล์ที่เหลืออาจกำลังเปิดอยู่`)};
+async function days(){const r=await http('pc','/api/days');if(r.code==200)dayRows(JSON.parse(r.text))}
+function dayRows(l){$('days').replaceChildren(...l.map(d=>el('button',{className:'row day',onclick(){$('day').value=d.day;sel.clear();events(true);document.querySelector('main').scrollTop=0}},el('span',{textContent:new Date(d.day+'T12:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}),el('small',{textContent:d.n?d.n+' คลิป · '+mb(d.bytes||0):'บนคลาวด์'}))))}
+// ---- system
+const F=$('conn').elements;function fill(){cfg=JSON.parse(App.config());for(const k of['cam_url','cam_user','pc_url','pc_user','gh_repo','gh_issue'])F[k].value=cfg[k]||(k.endsWith('_user')?'admin':'');for(const k of['cam_pass','pc_pass','gh_token']){F[k].value='';F[k].placeholder=cfg[k+'_set']?'ตั้งไว้แล้ว เว้นว่างถ้าไม่เปลี่ยน':'ยังไม่ได้ตั้ง'}}
+// the app's own new versions come from the release "app" (.github/workflows/android.yml)
+let appNew=null,appAt=0,appBusy=false;
+async function appLook(now){if(!App.version||appBusy||!now&&Date.now()-appAt<6*3600e3)return;$('appbox').hidden=false;const mine=App.version();if(!appNew)$('appv').textContent='รุ่น 1.'+mine;if(!cfg.gh_token_set)return;const r=await ask('call','gh','GET','/releases/tags/app','');if(r.code!=200)return;appAt=Date.now();const d=JSON.parse(r.text),n=+(d.name.match(/1\.(\d+)\s*$/)||[])[1],a=d.assets.find(a=>a.name=='CoreS3Cam.apk');appNew=n>mine&&a?{n,id:a.id}:null;$('appv').textContent=appNew?`มีรุ่นใหม่ 1.${n} (ตอนนี้ 1.${mine})`:`รุ่น 1.${mine} ล่าสุดแล้ว`;$('appgo').hidden=!appNew;$('appgo').className='btn main';$('n-sys').classList.toggle('new',!!appNew);if(appNew&&!now)toast('มีแอปรุ่นใหม่ ไปที่ ระบบ > อัปเดต')}
+$('appgo').onclick=async()=>{if(!appNew)return;appBusy=true;$('appgo').disabled=true;$('appv').textContent='กำลังดาวน์โหลด…';const r=await ask('update',String(appNew.id));appBusy=false;$('appgo').disabled=false;$('appv').textContent=r.code==200?'รอคุณกดยืนยันการติดตั้ง':'ดาวน์โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'};
+function appFailed(stopped){$('appv').textContent=stopped?'ยังไม่ได้ติดตั้ง กดอัปเดตเมื่อพร้อม':'ติดตั้งไม่สำเร็จ ลองใหม่อีกครั้ง'}
+setTimeout(appLook,8000);setInterval(()=>{if(!document.hidden)appLook()},60000);
+let fwBusy=false;async function system(){appLook(true);if(fwBusy)return;$('fwgo').disabled=true;if(!pc&&!(far&&far.up)){$('fw').textContent='อัปเดตได้จากแผงควบคุมใน GitHub หรือเปิดตัวบันทึก';return}try{const f=await json('pc','/api/firmware');if(fwBusy)return;const d=new Date(f.built*1e3).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'});$('fw').textContent=!f.camera?'ตัวบันทึกยังติดต่อกล้องไม่ได้':!f.file?'ยังไม่มีไฟล์':f.camera==f.file?'เป็นรุ่นล่าสุด'+(f.built?' ('+d+')':''):'มีรุ่นใหม่ '+(f.built?d:f.file);$('fwgo').disabled=!f.camera||!f.file||f.camera==f.file}catch{$('fw').textContent='ตรวจไม่ได้'}}
+$('fwgo').onclick=async()=>{if(!await sure('กล้องจะหยุดบันทึกราว 1 นาที ระหว่างนี้อย่าถอดไฟ','อัปเดต'))return;fwBusy=true;$('fwgo').disabled=true;$('fw').textContent='กำลังส่งไฟล์…';const r=await http('pc','/api/firmware',{});$('fw').textContent=r.code==200?'ส่งครบแล้ว กล้องกำลังเปิดใหม่…':'';if(r.code!=200){let e='ส่งไม่สำเร็จ';try{e=JSON.parse(r.text).error}catch{}toast(e)}setTimeout(()=>{fwBusy=false;system()},r.code==200?30000:0)};
+$('reboot').onclick=async()=>{if(await sure('ภาพจะหายไปประมาณ 10 วินาที','เริ่มใหม่')){const r=await http('cam','/reboot',{});toast(r.code==200?'กล้องกำลังเริ่มใหม่':'สั่งไม่ได้')}};
+const give=async()=>{const r=await ask('give');if(r.code==200)setTimeout(()=>http('cam','/status').then(r=>{if(r.code==200){cam=JSON.parse(r.text);paint()}}),20000);return r.code==200};
+$('cghgo').onclick=async()=>{if(App.web)return App.page('pc','/settings#tok');if(await sure('แอปจะส่งโทเคน GitHub ที่ใส่ไว้ในแอปไปเก็บในกล้อง ส่งภายใน Wi-Fi นี้ ใช้ Wi-Fi ของตัวเองเท่านั้น','ส่ง'))toast(await give()?'ส่งแล้ว กล้องกำลังเชื่อม ราว 30 วินาที':'ส่งไม่ได้ ต้องอยู่ Wi-Fi เดียวกับกล้อง')};
+$('csetup').onclick=()=>App.page('cam','/setup');
+// ---- the Wi-Fi networks of the camera
+let wName='';const strong=r=>r>=-60?'แรง':r>=-70?'พอใช้':'อ่อน';
+async function wifiList(look){const r=await http('cam','/wifi'+(look?'?look=1':''));if(r.code!=200)return null;const w=JSON.parse(r.text);$('wknown').replaceChildren(...w.known.map(n=>el('div',{className:'row'},el('span',{textContent:n},el('small',{textContent:n==w.now?'ใช้อยู่ · '+strong(w.rssi)+' '+w.rssi+' dBm':'จำไว้แล้ว'})),n==w.now?'':el('button',{className:'btn',textContent:'ลืม',onclick:async()=>{if(await sure('ให้กล้องลืม Wi-Fi '+n,'ลืม')){const x=await http('cam','/wifi',{forget:n});toast(x.code==200?'ลืมแล้ว':'ทำไม่ได้');wifiList()}}}))));return w}
+$('wifi').onclick=async()=>{if(!$('wbox').hidden){$('wbox').hidden=true;return}const w=await wifiList();if(!w&&(far||!pc))return far?toast('กล้องยังไม่ตอบ ลองใหม่'):App.page('cam','/setup');$('wform').hidden=true;$('wseen').replaceChildren();$('wbox').hidden=false;if(!w)wifiType()};
+// the camera does not answer: the name is typed, and the PC keeps it until the camera is there
+function wifiType(){wName='';$('wname').textContent='วงนี้';$('wtl').hidden=false;$('wform').hidden=false;toast('กล้องยังไม่ตอบ พิมพ์ชื่อวงได้เลย ตัวบันทึกจะส่งให้เอง')}
+$('wlook').onclick=async()=>{const b=$('wlook');b.disabled=true;b.textContent='กำลังค้นหา…';const w=await wifiList(true);b.disabled=false;b.textContent='ค้นหา';if(!w||!w.seen)return pc&&!far?wifiType():toast('ค้นหาไม่ได้ ลองใหม่');$('wseen').replaceChildren(...w.seen.filter(n=>!w.known.includes(n.ssid)).map(n=>el('button',{className:'row day',onclick(){$('wtl').hidden=true;wName=n.ssid;$('wname').textContent=n.ssid;$('wpass').value='';$('wform').hidden=false;$('wpass').focus()}},el('span',{textContent:n.ssid}),el('small',{textContent:strong(n.rssi)+' '+n.rssi+' dBm'}))));if(!$('wseen').children.length)toast('ไม่พบวงใหม่')};
+$('wform').onsubmit=async e=>{e.preventDefault();const d={ssid:$('wtl').hidden?wName:$('wtype').value.trim(),pass:$('wpass').value};if(!d.ssid)return toast('ใส่ชื่อ Wi-Fi');let r=await http('cam','/wifi',d);if(r.code!=200&&r.code!=400&&pc&&!far){r=await http('pc','/api/camera-wifi',d);if(r.code==200){$('wpass').value='';$('wform').hidden=true;$('wseen').replaceChildren();return toast('ตัวบันทึกรับไว้แล้ว จะส่งให้กล้องเองเมื่อต่อติด')}if(r.code==400)return toast('ตรวจชื่อและรหัสผ่าน (8 ตัวขึ้นไป)')}if(r.code!=200)return toast(/password/.test(r.text)?'รหัสผ่านต้องมี 8 ตัวขึ้นไป':'เพิ่มไม่ได้');$('wpass').value='';$('wform').hidden=true;toast('เพิ่มแล้ว กล้องจะเลือกวงที่แรงกว่าเอง');wifiList();$('wseen').replaceChildren()};
+$('pcset').onclick=()=>App.page('pc','/settings');$('ghopen').onclick=()=>App.outside(cfg.gh_repo+'/issues/'+(cfg.gh_issue||1));$('mktoken').onclick=()=>App.outside('settings/personal-access-tokens/new');
+$('find').onclick=async()=>{$('find').disabled=true;$('find').textContent='กำลังค้นหา ราว 15 วินาที…';const r=await ask('find');$('find').disabled=false;$('find').textContent='ค้นหากล้องและตัวบันทึกให้';if(r.code!=200)return toast(r.text);const f=JSON.parse(r.text);if(f.cam)F.cam_url.value=f.cam;if(f.pc)F.pc_url.value=f.pc;toast(f.cam&&f.pc?'พบทั้งกล้องและตัวบันทึก ใส่รหัสแล้วกดบันทึก':f.cam?'พบกล้อง แต่ไม่พบตัวบันทึก':f.pc?'พบตัวบันทึกแต่ไม่พบกล้อง':'ไม่พบ ตรวจว่าอยู่ Wi-Fi เดียวกัน')};
+$('auto').onclick=async()=>{const b=$('auto');b.disabled=true;b.textContent='กำลังเชื่อม ราว 5–30 วินาที…';const r=await ask('auto',F.pc_pass.value);b.disabled=false;b.textContent='เชื่อมให้อัตโนมัติ';if(r.code!=200)return toast(r.text);synced=true;if(far)farEnd(far);farNext=farFails=0;bad=0;fill();toast(cfg.gh_token_set?'เสร็จแล้ว ใช้ได้ทั้งในบ้านและนอกบ้าน':'เชื่อมแล้ว แต่กล้องยังไม่มีโทเคน จึงยังใช้นอกบ้านไม่ได้');go('live')};
+F.pc_pass.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('auto').click()}};
+$('conn').onsubmit=async e=>{e.preventDefault();const o={};for(const i of F)if(i.name)o[i.name]=i.value;const r=await ask('save',JSON.stringify(o));if(r.code!=200)return toast(r.text);if(far)farEnd(far);farNext=farFails=0;fill();
+const c=cfg.cam_url?await http('cam','/status'):null,p=cfg.pc_url?await http('pc','/api/state'):null;
+if(p&&p.code==200&&!cfg.gh_repo){try{const s=await json('pc','/api/settings');if(s.github_repo){await ask('save',JSON.stringify({gh_repo:s.github_repo,gh_issue:String(s.github_issue||1)}));fill()}}catch{}}
+if(!c&&!p&&cfg.gh_token_set){toast('บันทึกแล้ว กำลังต่อผ่าน GitHub');return go('live')}
+const t=(n,r)=>r?n+(r.code==200?' เชื่อมแล้ว':r.code==401?' รหัสไม่ถูก':' ติดต่อไม่ได้'):n+' ยังไม่ได้ตั้ง';toast(t('กล้อง',c)+' · '+t('PC',p));if(c&&c.code==200){cam=JSON.parse(c.text);bad=0;if(o.gh_token&&cam.github!==undefined&&!await give())toast('ส่งโทเคนให้กล้องไม่สำเร็จ กดส่งอีกครั้งที่หน้า ระบบ');go('live')}};
+// ---- start
+if(App.web)$('conn').hidden=$('connh').hidden=true;
+fill();go(cfg.cam_url||cfg.pc_url||cfg.gh_token_set?'live':'sys');frame();pollCam();pollPc();pollGh();
+</script></html>
